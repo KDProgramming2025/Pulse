@@ -30,10 +30,11 @@ import com.kai.pulse.designsystem.graphics.drawCubicBezierDebug
 @Composable
 fun PulseBackground(
     modifier: Modifier = Modifier,
+    isVisibleGuides: Boolean = true,
     content: @Composable () -> Unit = {}
 ) {
     val transition = rememberInfiniteTransition()
-    val showTravelPathDebug = LocalInspectionMode.current
+    val showTravelPathDebug = LocalInspectionMode.current && isVisibleGuides
 
     val controlPointVerticalDistance by transition.animateFloat(
         initialValue = 0.1f,
@@ -92,7 +93,7 @@ fun PulseBackground(
         }
         val bottomRightSpherePathMeasure = android.graphics.PathMeasure(
             bottomRightSphereTravelPath,
-            false
+            isVisibleGuides
         )
         val bottomRightSpherePosition = FloatArray(2)
         bottomRightSpherePathMeasure.getPosTan(
@@ -116,7 +117,7 @@ fun PulseBackground(
         }
         val bottomLeftSpherePathMeasure = android.graphics.PathMeasure(
             bottomLeftSphereTravelPath,
-            false
+            isVisibleGuides
         )
         val bottomLeftSpherePosition = FloatArray(2)
         bottomLeftSpherePathMeasure.getPosTan(
@@ -361,7 +362,7 @@ private fun PulseBackgroundPreview() {
                 ) {
                     Text("Hello", color = PulseTheme.colors.onBackground)
                 }
-            }
+            },
         )
     }
 }
