@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.chrisbanes.haze.rememberHazeState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +25,9 @@ class PulseBottomNavigationTest {
         var selectedDestination by mutableStateOf(PulseDestination.FRIENDS)
 
         composeTestRule.setContent {
+            val hazeState = rememberHazeState()
             PulseBottomNavigation(
+                hazeState = hazeState,
                 selectedDestination = selectedDestination,
                 onDestinationSelected = {
                     selectedDestination = it

@@ -35,6 +35,7 @@ object PulseSpacing {
 
 @Suppress("unused")
 object PulseSize {
+    val IconLarge = 32.dp
     val CardHeight = 120.dp
     val Avatar = 96.dp
     val IconButtonLarge = 64.dp
@@ -42,4 +43,5 @@ object PulseSize {
     val PrimaryButtonHeight = 68.dp
     val ChipHeight = 40.dp
     val SegmentedHeight = 56.dp
+    val BorderWidth = 1.dp
 }

@@ -7,68 +7,62 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 
+@Suppress("unused")
 @Immutable
 class PulseColors(
     val isDark: Boolean,
 
-    // Brand: Primary (violet)
-    val primary: Color,            // slider fill, active controls
-    val primary2: Color,           // slider thumb, pressed state
-    val primary3: Color,           // logo mid-tone / gradient mid
-    val primaryContainer: Color,   // selected segmented tab
-    val onPrimaryContainer: Color, // text/icons on primaryContainer
-    val primaryContainer2: Color,  // "Like" button fill
+    val primary: Color,
+    val primary2: Color,
+    val primary3: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val primaryContainer2: Color,
 
-    // Brand: Secondary (magenta / pink)
-    val secondary: Color,          // heart icons, like actions
-    val secondary2: Color,         // logo magenta, hot accents
-    val secondary3: Color,         // active bottom-nav icon + label
+    val secondary: Color,
+    val secondary2: Color,
+    val secondary3: Color,
 
-    // Brand: Tertiary (blue / cyan)
-    val tertiary: Color,           // logo blue, chart accents
-    val tertiary2: Color,          // bright cyan glow highlights
-    val tertiary3: Color,          // indigo-blue ambient glow
+    val tertiary: Color,
+    val tertiary2: Color,
+    val tertiary3: Color,
 
     // Background
-    val background: Color,         // base screen color
-    val background2: Color,        // upper screen area
-    val background3: Color,        // lower-screen glow areas
+    val background: Color,
+    val background2: Color,
+    val background3: Color,
 
     // Surfaces
-    val surface: Color,            // friend cards (opaque equivalent of the glass fill)
-    val surface2: Color,           // back/info buttons, Performance card, segmented container
-    val surface3: Color,           // slider tracks, inactive containers
-    val surface4: Color,           // chips, heart button, share button
-    val navBar: Color,             // bottom navigation (glass)
-    val cardGradientEnd: Color,    // right edge of the card gradient
-    val cardTintAlpha: Float,      // strength of the avatar-colored glow on cards
+    val surface: Color,
+    val surface2: Color,
+    val surface3: Color,
+    val surface4: Color,
+    val navBar: Color,
+    val cardGradientEnd: Color,
+    val cardTintAlpha: Float,
 
     // Outline
-    val outline: Color,            // card hairline stroke
-    val outline2: Color,           // nav bar, Like button, frame strokes
+    val outline: Color,
+    val outline2: Color,
 
     // Text / labels
-    val onBackground: Color,       // titles, names, primary text
-    val label: Color,              // control labels, inactive nav + tab text
-    val label2: Color,             // tagline, "3 online", secondary lines
-    val label3: Color,             // footnotes / captions
+    val onBackground: Color,
+    val label: Color,
+    val label2: Color,
+    val label3: Color,
 
     // Status
-    val success: Color,            // online dot + "Online now"
-    val success2: Color,           // "60 FPS" readout
-    val warning: Color,            // away dot + text
-    val error: Color,              // not in the mockup: suggested to complete the scheme
+    val success: Color,
+    val success2: Color,
+    val warning: Color,
+    val error: Color,
 
     // Gradients
-    val brand: Brush,              // logo bars and brand moments (same in both themes)
-    val orb: Brush,                // pink orb and hero accents (same in both themes)
-    val wave: Brush,               // ambient background waves
-    val backgroundGradient: Brush, // full-screen background
+    val brand: Brush,
+    val orb: Brush,
+    val wave: Brush,
+    val backgroundGradient: Brush,
 ) {
-    /**
-     * Friend card fill: a soft glow on the left edge (match it to the avatar's dominant color)
-     * fading into [surface], then shifting toward [cardGradientEnd] on the right.
-     */
     fun cardGradient(tint: Color = primary2): Brush = Brush.horizontalGradient(
         listOf(
             tint.copy(alpha = cardTintAlpha).compositeOver(surface),
@@ -88,9 +82,6 @@ private val OrbGradient: Brush = Brush.linearGradient(
     end = Offset.Infinite,
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Dark: sampled from the mockup
-// ─────────────────────────────────────────────────────────────────────────────
 val DarkPulseColors = PulseColors(
     isDark = true,
 
@@ -144,29 +135,21 @@ val DarkPulseColors = PulseColors(
     ),
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Light: derived from the dark design
-//  - Lavender-tinted backgrounds instead of white, so the glass cards still read as glass
-//  - Cards are the lightest layer (white), controls sit slightly deeper (inset), as in dark
-//  - Deep indigo text (the dark background hue), never pure black
-//  - Accents darkened until text/icons pass contrast on light surfaces
-//  - Ambient waves become pastel versions of the same three hues
-// ─────────────────────────────────────────────────────────────────────────────
 val LightPulseColors = PulseColors(
     isDark = false,
 
-    primary = Color(0xFF7F2FEA),            // white on it: 6.0:1
+    primary = Color(0xFF7F2FEA),
     primary2 = Color(0xFF6C22D4),
     primary3 = Color(0xFF5B4BEA),
     primaryContainer = Color(0xFFE4D4FF),
-    onPrimaryContainer = Color(0xFF3A1590), // 9.0:1 on primaryContainer
+    onPrimaryContainer = Color(0xFF3A1590),
     primaryContainer2 = Color(0xFFD9C2FF),
 
-    secondary = Color(0xFFB923E1),          // white on it: 4.8:1
+    secondary = Color(0xFFB923E1),
     secondary2 = Color(0xFFD62FEA),
-    secondary3 = Color(0xFFA21CC9),         // 5.7:1 on navBar
+    secondary3 = Color(0xFFA21CC9),
 
-    tertiary = Color(0xFF0A74D6),           // white on it: 4.7:1
+    tertiary = Color(0xFF0A74D6),
     tertiary2 = Color(0xFF0E9CF5),
     tertiary3 = Color(0xFF4254E8),
 
@@ -185,15 +168,15 @@ val LightPulseColors = PulseColors(
     outline = Color(0xFFDCD2F5),
     outline2 = Color(0xFFBCA8EE),
 
-    onBackground = Color(0xFF15123E),       // 16:1 on background
-    label = Color(0xFF4B4580),              // 7.8:1 on background
-    label2 = Color(0xFF5A5490),             // 6.2:1
-    label3 = Color(0xFF6A649E),             // 4.9:1 (captions)
+    onBackground = Color(0xFF15123E),
+    label = Color(0xFF4B4580),
+    label2 = Color(0xFF5A5490),
+    label3 = Color(0xFF6A649E),
 
-    success = Color(0xFF087A4F),            // 5.4:1 on surface
-    success2 = Color(0xFF067353),           // 5.0:1 on surface2
-    warning = Color(0xFF9A5B00),            // 5.4:1 on surface
-    error = Color(0xFFD6285F),              // 4.9:1 on surface
+    success = Color(0xFF087A4F),
+    success2 = Color(0xFF067353),
+    warning = Color(0xFF9A5B00),
+    error = Color(0xFFD6285F),
 
     brand = BrandGradient,
     orb = OrbGradient,
