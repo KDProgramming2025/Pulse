@@ -37,9 +37,9 @@ fun PulseBottomNavigation(
             tint = PulseTheme.colors.background.copy(alpha = 0.08f),
             specularIntensity = 0.1f,
             backgroundColors = listOf(
-                PulseTheme.colors.background.copy(alpha = 0.1f),
-                PulseTheme.colors.background2.copy(alpha = 0.1f),
-                PulseTheme.colors.background3.copy(alpha = 0.1f)
+                PulseTheme.colors.background.copy(alpha = 0.5f),
+                PulseTheme.colors.background2.copy(alpha = 0.5f),
+                PulseTheme.colors.background3.copy(alpha = 0.5f)
             ),
             borderColor = PulseTheme.colors.primaryContainer,
             highlightColor = PulseTheme.colors.secondary,

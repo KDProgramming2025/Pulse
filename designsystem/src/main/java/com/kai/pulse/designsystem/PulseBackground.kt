@@ -3,7 +3,6 @@ package com.kai.pulse.designsystem
 import android.graphics.BlurMaskFilter
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -54,40 +53,80 @@ fun PulseBackground(
         targetValue = 1f,
         animationSpec = InfiniteRepeatableSpec(
             animation = tween(
-                durationMillis = 4_000,
-                easing = LinearEasing
+                durationMillis = 6_000,
+                easing = FastOutSlowInEasing
             ),
             repeatMode = RepeatMode.Reverse
         ),
         label = "bottomRightSphereTravelProgress"
     )
 
+    val bottomLeftSphereTravelProgress by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = InfiniteRepeatableSpec(
+            animation = tween(
+                durationMillis = 5_000,
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bottomLeftSphereTravelProgress"
+    )
+
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val travelPathStart = Offset(w * 0.82f, h * 0.98f)
-        val travelPathControl1 = Offset(w * 0.94f, h * 0.94f)
-        val travelPathControl2 = Offset(w * 0.96f, h * 0.80f)
-        val travelPathEnd = Offset(w * 0.88f, h * 0.85f)
+
+        val bottomRightSphereTravelPathStart = Offset(w * 0.75f, h * 0.97f)
+        val bottomRightSphereTravelPathControl1 = Offset(w * 0.82f, h * 0.97f)
+        val bottomRightSphereTravelPathControl2 = Offset(w * 0.87f, h * 0.96f)
+        val bottomRightSphereTravelPathEnd = Offset(w * 0.92f, h * 0.95f)
         val bottomRightSphereTravelPath = android.graphics.Path().apply {
-            moveTo(travelPathStart.x, travelPathStart.y)
+            moveTo(bottomRightSphereTravelPathStart.x, bottomRightSphereTravelPathStart.y)
             cubicTo(
-                travelPathControl1.x, travelPathControl1.y,
-                travelPathControl2.x, travelPathControl2.y,
-                travelPathEnd.x, travelPathEnd.y
+                bottomRightSphereTravelPathControl1.x, bottomRightSphereTravelPathControl1.y,
+                bottomRightSphereTravelPathControl2.x, bottomRightSphereTravelPathControl2.y,
+                bottomRightSphereTravelPathEnd.x, bottomRightSphereTravelPathEnd.y
             )
         }
-        val spherePathMeasure = android.graphics.PathMeasure(
+        val bottomRightSpherePathMeasure = android.graphics.PathMeasure(
             bottomRightSphereTravelPath,
             false
         )
-        val spherePosition = FloatArray(2)
-        spherePathMeasure.getPosTan(
-            spherePathMeasure.length * bottomRightSphereTravelProgress,
-            spherePosition,
+        val bottomRightSpherePosition = FloatArray(2)
+        bottomRightSpherePathMeasure.getPosTan(
+            bottomRightSpherePathMeasure.length * bottomRightSphereTravelProgress,
+            bottomRightSpherePosition,
             null
         )
-        val rightSphereCenter = Offset(spherePosition[0], spherePosition[1])
+        val bottomRightSphereCenter = Offset(bottomRightSpherePosition[0], bottomRightSpherePosition[1])
+
+        val bottomLeftSphereTravelPathStart = Offset(w * 0.1f, h * 0.97f)
+        val bottomLeftSphereTravelPathControl1 = Offset(w * 0.15f, h * 0.97f)
+        val bottomLeftSphereTravelPathControl2 = Offset(w * 0.15f, h * 0.98f)
+        val bottomLeftSphereTravelPathEnd = Offset(w * 0.20f, h * 0.98f)
+        val bottomLeftSphereTravelPath = android.graphics.Path().apply {
+            moveTo(bottomLeftSphereTravelPathStart.x, bottomLeftSphereTravelPathStart.y)
+            cubicTo(
+                bottomLeftSphereTravelPathControl1.x, bottomLeftSphereTravelPathControl1.y,
+                bottomLeftSphereTravelPathControl2.x, bottomLeftSphereTravelPathControl2.y,
+                bottomLeftSphereTravelPathEnd.x, bottomLeftSphereTravelPathEnd.y
+            )
+        }
+        val bottomLeftSpherePathMeasure = android.graphics.PathMeasure(
+            bottomLeftSphereTravelPath,
+            false
+        )
+        val bottomLeftSpherePosition = FloatArray(2)
+        bottomLeftSpherePathMeasure.getPosTan(
+            bottomLeftSpherePathMeasure.length * bottomLeftSphereTravelProgress,
+            bottomLeftSpherePosition,
+            null
+        )
+        val bottomLeftSphereCenter =
+            Offset(bottomLeftSpherePosition[0], bottomLeftSpherePosition[1])
+
 
         //Dark navy-indigo base
         drawRect(
@@ -149,18 +188,31 @@ fun PulseBackground(
 
         // The wave
         val baseLine = 0.8f
+        val waveLeftCurveStart = Offset(0f, h * baseLine)
+        val waveLeftCurveEnd = Offset(w * 0.50f, h * baseLine)
+        val waveLeftCurveControl1Pos =
+            Offset(w * 0.1f, h * (baseLine - controlPointVerticalDistance))
+        val waveLeftCurveControl2Pos =
+            Offset(w * 0.4f, h * (baseLine - controlPointVerticalDistance))
+        val waveRightCurveStart = Offset(waveLeftCurveEnd.x, waveLeftCurveEnd.y)
+        val waveRightCurveEnd = Offset(w, h * baseLine)
+        val waveRightCurveControl1Pos =
+            Offset(w * 0.6f, h * (baseLine + controlPointVerticalDistance))
+        val waveRightCurveControl2Pos =
+            Offset(w * 0.9f, h * (baseLine + controlPointVerticalDistance))
+
         drawIntoCanvas { canvas ->
             val wavePath = android.graphics.Path().apply {
-                moveTo(0f, h * baseLine)
+                moveTo(waveLeftCurveStart.x, waveLeftCurveStart.y)
                 cubicTo(
-                    w * 0.1f, h * (baseLine - controlPointVerticalDistance),
-                    w * 0.4f, h * (baseLine - controlPointVerticalDistance),
-                    w * 0.50f, h * baseLine
+                    waveLeftCurveControl1Pos.x, waveLeftCurveControl1Pos.y,
+                    waveLeftCurveControl2Pos.x, waveLeftCurveControl2Pos.y,
+                    waveLeftCurveEnd.x, waveLeftCurveEnd.y
                 )
                 cubicTo(
-                    w * 0.6f, h * (baseLine + controlPointVerticalDistance),
-                    w * 0.9f, h * (baseLine + controlPointVerticalDistance),
-                    w, h * baseLine
+                    waveRightCurveControl1Pos.x, waveRightCurveControl1Pos.y,
+                    waveRightCurveControl2Pos.x, waveRightCurveControl2Pos.y,
+                    waveRightCurveEnd.x, waveRightCurveEnd.y
                 )
                 lineTo(w, h + 70)
                 lineTo(0f, h + 70)
@@ -189,16 +241,29 @@ fun PulseBackground(
             canvas.nativeCanvas.drawPath(wavePath, wavePaint)
         }
 
+        if (showTravelPathDebug) {
+            drawCubicBezierDebug(
+                start = waveLeftCurveStart,
+                control1 = waveLeftCurveControl1Pos,
+                control2 = waveLeftCurveControl2Pos,
+                end = waveLeftCurveEnd
+            )
+            drawCubicBezierDebug(
+                start = waveRightCurveStart,
+                control1 = waveRightCurveControl1Pos,
+                control2 = waveRightCurveControl2Pos,
+                end = waveRightCurveEnd
+            )
+        }
+
         // Two bottom spheres
-        val leftSphereCenter = Offset(w * 0.16f, h)
         val leftSphereRadius = w * 0.28f
         val rightSphereRadius = w * 0.34f
 
-
         drawIntoCanvas { canvas ->
             canvas.nativeCanvas.drawCircle(
-                rightSphereCenter.x,
-                rightSphereCenter.y,
+                bottomRightSphereCenter.x,
+                bottomRightSphereCenter.y,
                 rightSphereRadius,
                 Paint().nativePaint.apply {
                     isAntiAlias = true
@@ -208,8 +273,8 @@ fun PulseBackground(
                         BlurMaskFilter.Blur.NORMAL
                     )
                     shader = android.graphics.RadialGradient(
-                        rightSphereCenter.x - rightSphereRadius * 0.4f,
-                        rightSphereCenter.y - rightSphereRadius * 0.56f,
+                        bottomRightSphereCenter.x - rightSphereRadius * 0.4f,
+                        bottomRightSphereCenter.y - rightSphereRadius * 0.56f,
                         rightSphereRadius * 1.5f,
                         intArrayOf(
                             Color(0xFF9AF4FF).toArgb(),
@@ -226,19 +291,19 @@ fun PulseBackground(
         }
         drawIntoCanvas { canvas ->
             canvas.nativeCanvas.drawCircle(
-                leftSphereCenter.x,
-                leftSphereCenter.y,
-                rightSphereRadius,
+                bottomLeftSphereCenter.x,
+                bottomLeftSphereCenter.y,
+                leftSphereRadius,
                 Paint().nativePaint.apply {
                     isAntiAlias = true
                     color = Color(0xFF9AF4FF).toArgb()
                     maskFilter = BlurMaskFilter(
-                        rightSphereRadius * 0.05f,
+                        leftSphereRadius * 0.05f,
                         BlurMaskFilter.Blur.NORMAL
                     )
                     shader = android.graphics.RadialGradient(
-                        leftSphereCenter.x - leftSphereRadius * 0.4f,
-                        leftSphereCenter.y - leftSphereRadius * 0.56f,
+                        bottomLeftSphereCenter.x - leftSphereRadius * 0.4f,
+                        bottomLeftSphereCenter.y - leftSphereRadius * 0.56f,
                         leftSphereRadius * 1.5f,
                         intArrayOf(
                             Color(0xFFFF91D8).toArgb(),
@@ -267,10 +332,16 @@ fun PulseBackground(
 
         if (showTravelPathDebug) {
             drawCubicBezierDebug(
-                start = travelPathStart,
-                control1 = travelPathControl1,
-                control2 = travelPathControl2,
-                end = travelPathEnd
+                start = bottomRightSphereTravelPathStart,
+                control1 = bottomRightSphereTravelPathControl1,
+                control2 = bottomRightSphereTravelPathControl2,
+                end = bottomRightSphereTravelPathEnd
+            )
+            drawCubicBezierDebug(
+                start = bottomLeftSphereTravelPathStart,
+                control1 = bottomLeftSphereTravelPathControl1,
+                control2 = bottomLeftSphereTravelPathControl2,
+                end = bottomLeftSphereTravelPathEnd
             )
         }
 
