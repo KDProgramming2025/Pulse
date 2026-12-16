@@ -26,3 +26,7 @@ dependencyResolutionManagement {
 rootProject.name = "Pulse"
 include(":app")
 include(":designsystem")
+
+include(":feature:friends")
+include(":feature:profile")
+include(":feature:lab")

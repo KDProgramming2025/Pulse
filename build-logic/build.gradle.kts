@@ -5,6 +5,12 @@ plugins {
 
 dependencies {
     implementation(libs.gradle)
+    implementation("org.jetbrains.kotlin:kotlin-serialization:${libs.versions.kotlinSerialization.get()}")
+    implementation(
+        "org.jetbrains.kotlin.plugin.compose:" +
+                "org.jetbrains.kotlin.plugin.compose.gradle.plugin:" +
+                libs.versions.kotlin.get()
+    )
 }
 
 gradlePlugin {

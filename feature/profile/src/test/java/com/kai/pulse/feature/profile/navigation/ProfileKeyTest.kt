@@ -1,0 +1,23 @@
+package com.kai.pulse.feature.profile.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.serializer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProfileKeyTest {
+    @Test
+    fun profileKey_isNavKey() {
+        assertTrue(ProfileKey is NavKey)
+    }
+
+    @Test
+    fun profileKey_isSerializable() {
+        val profileSerializer = serializer<ProfileKey>()
+        assertEquals(
+            "com.kai.pulse.feature.profile.navigation.ProfileKey",
+            profileSerializer.descriptor.serialName
+        )
+    }
+}

@@ -31,22 +31,23 @@ fun PulseBottomNavigation(
     NavigationBar(
         containerColor = Color.Unspecified,
         contentColor = Color.Unspecified,
-        modifier = modifier.pulseBottomNavigationGlass(
-            hazeState = hazeState,
-            optics = GlassOptics.regular,
-            tint = PulseTheme.colors.background.copy(alpha = 0.08f),
-            specularIntensity = 0.1f,
-            backgroundColors = listOf(
-                PulseTheme.colors.background.copy(alpha = 0.5f),
-                PulseTheme.colors.background2.copy(alpha = 0.5f),
-                PulseTheme.colors.background3.copy(alpha = 0.5f)
-            ),
-            borderColor = PulseTheme.colors.primaryContainer,
-            highlightColor = PulseTheme.colors.secondary,
-            cornerRadius = 40.dp,
-        )
+        modifier = modifier
+            .pulseBottomNavigationGlass(
+                hazeState = hazeState,
+                optics = GlassOptics.regular,
+                tint = PulseTheme.colors.background.copy(alpha = 0.08f),
+                specularIntensity = 0.1f,
+                backgroundColors = listOf(
+                    PulseTheme.colors.background.copy(alpha = 0.5f),
+                    PulseTheme.colors.background2.copy(alpha = 0.5f),
+                    PulseTheme.colors.background3.copy(alpha = 0.5f)
+                ),
+                borderColor = PulseTheme.colors.primaryContainer,
+                highlightColor = PulseTheme.colors.secondary,
+                cornerRadius = 40.dp,
+            )
             .padding(top = PulseSpacing.Lg)
-    ){
+    ) {
         PulseDestination.entries.forEach { destination ->
             NavigationBarItem(
                 selected = destination == selectedDestination,

@@ -1,0 +1,23 @@
+package com.kai.pulse.feature.lab.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.serializer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LabKeyTest {
+    @Test
+    fun labKey_isNavKey() {
+        assertTrue(LabKey is NavKey)
+    }
+
+    @Test
+    fun labKey_isSerializable() {
+        val labSerializer = serializer<LabKey>()
+        assertEquals(
+            "com.kai.pulse.feature.lab.navigation.LabKey",
+            labSerializer.descriptor.serialName
+        )
+    }
+}
