@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@Suppress("USELESS_IS_CHECK")
 class ProfileKeyTest {
     @Test
     fun profileKey_isNavKey() {
