@@ -11,7 +11,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import com.kai.pulse.designsystem.navigation.PulseBottomNavigation
 import com.kai.pulse.designsystem.navigation.PulseDestination
 import com.kai.pulse.designsystem.testing.PulseTestTags
-import com.kai.pulse.feature.friends.navigation.FriendsKey
+import com.kai.pulse.feature.friends.api.nav.FriendsKey
 import com.kai.pulse.feature.lab.navigation.LabKey
 import com.kai.pulse.feature.profile.navigation.ProfileKey
 import com.kai.pulse.navigation.PulseNavigationHost

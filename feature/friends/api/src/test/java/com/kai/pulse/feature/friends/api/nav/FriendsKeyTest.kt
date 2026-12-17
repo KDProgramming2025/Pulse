@@ -1,4 +1,4 @@
-package com.kai.pulse.feature.friends.navigation
+package com.kai.pulse.feature.friends.api.nav
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.serializer
@@ -17,7 +17,7 @@ class FriendsKeyTest {
     fun friendsKey_isSerializable() {
         val friendsSerializer = serializer<FriendsKey>()
         assertEquals(
-            "com.kai.pulse.feature.friends.navigation.FriendsKey",
+            "com.kai.pulse.feature.friends.api.nav.FriendsKey",
             friendsSerializer.descriptor.serialName
         )
     }

@@ -3,9 +3,10 @@ plugins {
 }
 
 android {
-    namespace = "com.kai.pulse.feature.friends"
+    namespace = "com.kai.pulse.feature.friends.impl"
 }
 
 dependencies {
     implementation(project(":designsystem"))
+    implementation(project(":feature:friends:api"))
 }

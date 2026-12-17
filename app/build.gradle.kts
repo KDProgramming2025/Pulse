@@ -77,7 +77,8 @@ android {
 
 dependencies {
     implementation(project(":designsystem"))
-    implementation(project(":feature:friends"))
+    implementation(project(":feature:friends:api"))
+    implementation(project(":feature:friends:impl"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:lab"))
 }

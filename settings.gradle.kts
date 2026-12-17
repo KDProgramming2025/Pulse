@@ -27,6 +27,7 @@ rootProject.name = "Pulse"
 include(":app")
 include(":designsystem")
 
-include(":feature:friends")
+include(":feature:friends:api")
+include(":feature:friends:impl")
 include(":feature:profile")
 include(":feature:lab")
