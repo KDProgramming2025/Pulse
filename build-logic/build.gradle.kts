@@ -23,5 +23,9 @@ gradlePlugin {
             id = "pulse.android.library"
             implementationClass = "PulseAndroidLibraryPlugin"
         }
+        register("androidLibraryApi") {
+            id = "pulse.android.library.api"
+            implementationClass = "PulseAndroidLibraryApiPlugin"
+        }
     }
 }
