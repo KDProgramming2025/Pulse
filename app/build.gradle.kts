@@ -1,16 +1,40 @@
+import java.util.Properties
+
 plugins {
     id("pulse.android.application")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
+val localSigningPropertiesFile = rootProject.file("keystore.properties")
+val localSigningProperties = Properties().apply {
+    if (localSigningPropertiesFile.isFile) {
+        localSigningPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun releaseSigningValue(environmentName: String, propertyName: String): String? =
+    providers.environmentVariable(environmentName).orNull
+        ?.takeIf { it.isNotBlank() }
+        ?: localSigningProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = releaseSigningValue("ANDROID_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = releaseSigningValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = releaseSigningValue("ANDROID_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = releaseSigningValue("ANDROID_KEY_PASSWORD", "keyPassword")
 val releaseSigningValues = listOf(
-    providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull,
-    providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull,
-    providers.environmentVariable("ANDROID_KEY_ALIAS").orNull,
-    providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull,
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
 )
 val hasReleaseSigning = releaseSigningValues.all { !it.isNullOrBlank() }
+if (releaseSigningValues.any { !it.isNullOrBlank() } && !hasReleaseSigning) {
+    throw GradleException(
+        "Release signing is partially configured. Provide storeFile, storePassword, " +
+            "keyAlias, and keyPassword in keystore.properties or their ANDROID_* environment variables."
+    )
+}
 
 android {
     namespace = "com.kai.pulse"
@@ -18,8 +42,8 @@ android {
     defaultConfig {
         applicationId = "com.kai.pulse"
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,10 +51,10 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(requireNotNull(releaseSigningValues[0]))
-                storePassword = requireNotNull(releaseSigningValues[1])
-                keyAlias = requireNotNull(releaseSigningValues[2])
-                keyPassword = requireNotNull(releaseSigningValues[3])
+                storeFile = file(requireNotNull(releaseStoreFile))
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
             }
         }
     }
@@ -42,7 +66,6 @@ android {
             }
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
