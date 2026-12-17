@@ -74,19 +74,7 @@ jobs:
           arch: x86_64
           emulator-boot-timeout: 300
           disable-animations: true
-          script: |
-            bash ./gradlew --no-daemon connectedDebugAndroidTest assembleRelease
-            adb uninstall com.kai.pulse
-            adb install -r app/build/outputs/apk/release/*.apk
-            adb logcat -c
-            adb shell monkey -p com.kai.pulse 1
-            sleep 10
-            adb shell pidof com.kai.pulse || (adb logcat -d -s AndroidRuntime:E; exit 1)
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/pulse-release.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          script: bash ./gradlew --no-daemon connectedDebugAndroidTest
 
       - name: Build release APK
         run: bash ./gradlew --no-daemon assembleRelease
@@ -95,6 +83,20 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Run release APK smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          emulator-boot-timeout: 300
+          disable-animations: true
+          script: |
+            adb install app/build/outputs/apk/release/*.apk
+            adb logcat -c
+            adb shell monkey -p com.kai.pulse 1
+            sleep 10
+            adb shell pidof com.kai.pulse || (adb logcat -d -s AndroidRuntime:E; exit 1)
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
