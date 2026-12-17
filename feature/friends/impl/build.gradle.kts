@@ -1,5 +1,5 @@
 plugins {
-    id("pulse.android.library")
+    id("pulse.android.library.impl")
 }
 
 android {
@@ -7,6 +7,5 @@ android {
 }
 
 dependencies {
-    implementation(project(":designsystem"))
     implementation(project(":feature:friends:api"))
 }

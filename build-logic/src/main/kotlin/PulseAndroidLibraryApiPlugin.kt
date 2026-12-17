@@ -9,6 +9,7 @@ class PulseAndroidLibraryApiPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.pluginManager.apply("com.android.library")
         target.pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
+
         target.extensions.configure<LibraryExtension> {
             compileSdk {
                 version = release(37) {
@@ -25,13 +26,18 @@ class PulseAndroidLibraryApiPlugin : Plugin<Project> {
             .getByType<VersionCatalogsExtension>()
             .named("libs")
 
-        val junit = libs.findLibrary("junit").get()
-
         target.dependencies.add(
             "testImplementation",
-            junit
+            libs.findLibrary("junit").get()
         )
 
-        target.addNavigationDependencies(libs)
+        target.dependencies.add(
+            "api",
+            libs.findLibrary("androidx-navigation3-runtime").get()
+        )
+        target.dependencies.add(
+            "api",
+            libs.findLibrary("kotlinx-serialization-core").get()
+        )
     }
 }

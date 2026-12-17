@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     id("pulse.android.application")
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
 val localSigningPropertiesFile = rootProject.file("keystore.properties")
@@ -79,6 +78,10 @@ dependencies {
     implementation(project(":designsystem"))
     implementation(project(":feature:friends:api"))
     implementation(project(":feature:friends:impl"))
-    implementation(project(":feature:profile"))
-    implementation(project(":feature:lab"))
+    implementation(project(":feature:profile:api"))
+    implementation(project(":feature:profile:impl"))
+    implementation(project(":feature:lab:api"))
+    implementation(project(":feature:lab:impl"))
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
 }

@@ -31,7 +31,6 @@ class PulseAndroidApplicationPlugin : Plugin<Project> {
             libs.findLibrary("junit").get()
         )
 
-        target.addNavigationDependencies(libs)
         target.addComposeDependencies(libs)
         target.addInstrumentedTestDependencies(libs)
     }
@@ -74,18 +73,4 @@ internal fun Project.addInstrumentedTestDependencies(
         "debugImplementation",
         libs.findLibrary("androidx-compose-ui-test-manifest").get()
     )
-}
-
-internal fun Project.addNavigationDependencies(libs: VersionCatalog) {
-    dependencies.add("implementation", libs.findLibrary("androidx-navigation3-ui").get())
-    dependencies.add("implementation", libs.findLibrary("androidx-navigation3-runtime").get())
-    dependencies.add(
-        "implementation",
-        libs.findLibrary("androidx-lifecycle-viewmodel-navigation3").get()
-    )
-    dependencies.add(
-        "implementation",
-        libs.findLibrary("androidx-material3-adaptive-navigation3").get()
-    )
-    dependencies.add("implementation", libs.findLibrary("kotlinx-serialization-core").get())
 }

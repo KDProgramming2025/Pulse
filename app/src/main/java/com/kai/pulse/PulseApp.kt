@@ -12,8 +12,8 @@ import com.kai.pulse.designsystem.navigation.PulseBottomNavigation
 import com.kai.pulse.designsystem.navigation.PulseDestination
 import com.kai.pulse.designsystem.testing.PulseTestTags
 import com.kai.pulse.feature.friends.api.nav.FriendsKey
-import com.kai.pulse.feature.lab.navigation.LabKey
-import com.kai.pulse.feature.profile.navigation.ProfileKey
+import com.kai.pulse.feature.lab.api.nav.LabKey
+import com.kai.pulse.feature.profile.api.nav.ProfileKey
 import com.kai.pulse.navigation.PulseNavigationHost
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState

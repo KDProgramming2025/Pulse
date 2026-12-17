@@ -10,7 +10,6 @@ import org.gradle.kotlin.dsl.getByType
 class PulseAndroidLibraryPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.pluginManager.apply("com.android.library")
-        target.pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
         target.pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         target.extensions.configure<LibraryExtension> {
             compileSdk {
@@ -35,7 +34,6 @@ class PulseAndroidLibraryPlugin : Plugin<Project> {
             junit
         )
 
-        target.addNavigationDependencies(libs)
         target.addComposeDependencies(libs)
         target.addInstrumentedTestDependencies(libs)
     }
