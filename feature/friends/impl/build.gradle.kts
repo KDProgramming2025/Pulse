@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(project(":feature:friends:api"))
+    implementation(project(":designsystem"))
 }

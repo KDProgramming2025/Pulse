@@ -3,8 +3,10 @@ package com.kai.pulse.designsystem
 import android.graphics.BlurMaskFilter
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -12,7 +14,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,8 +31,22 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.kai.pulse.designsystem.graphics.drawCubicBezierDebug
+import com.kai.pulse.designsystem.tools.DeviceTiltSensorState
+import com.kai.pulse.designsystem.tools.rememberDeviceTiltSensorState
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+private const val BOTTOM_PATHS_CENTER_X = 0.51f
+private const val BOTTOM_PATHS_CENTER_Y = 0.965f
+private const val TILT_POSITION_UPDATE_INTERVAL_MS = 300L
+private const val TILT_POSITION_TWEEN_DURATION_MS = 500
+private const val TILT_POSITION_FILTER_ALPHA = 0.35f
+
+internal fun lowPassTiltPosition(current: Offset, target: Offset): Offset =
+    current + (target - current) * TILT_POSITION_FILTER_ALPHA
 
 @Composable
 fun PulseBackground(
@@ -34,7 +55,57 @@ fun PulseBackground(
     content: @Composable () -> Unit = {}
 ) {
     val transition = rememberInfiniteTransition()
-    val showTravelPathDebug = LocalInspectionMode.current && isVisibleGuides
+    val isInspectionMode = LocalInspectionMode.current
+    val showTravelPathDebug = isInspectionMode && isVisibleGuides
+    val tiltSensorState = if (isInspectionMode) {
+        null
+    } else {
+        rememberDeviceTiltSensorState()
+    }
+    val windowSize = LocalWindowInfo.current.containerSize
+    val tilt = (tiltSensorState as? DeviceTiltSensorState.Reading)?.tilt
+    val targetPathCenter = if (
+        tilt != null &&
+        windowSize.width > 1 &&
+        windowSize.height > 1
+    ) {
+        Offset(
+            x = (tilt.xPositionPx.toFloat() / (windowSize.width - 1)).coerceIn(0f, 1f),
+            y = 1f - (tilt.yPositionPx.toFloat() / (windowSize.height - 1))
+                .coerceIn(0f, 1f)
+        )
+    } else {
+        Offset(BOTTOM_PATHS_CENTER_X, BOTTOM_PATHS_CENTER_Y)
+    }
+    val latestTargetPathCenter = rememberUpdatedState(targetPathCenter)
+    var filteredPathCenter by remember {
+        mutableStateOf(targetPathCenter)
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            filteredPathCenter = lowPassTiltPosition(
+                filteredPathCenter,
+                latestTargetPathCenter.value
+            )
+            delay(TILT_POSITION_UPDATE_INTERVAL_MS.milliseconds)
+        }
+    }
+    val animatedPathCenterX by animateFloatAsState(
+        targetValue = filteredPathCenter.x,
+        animationSpec = tween(
+            durationMillis = TILT_POSITION_TWEEN_DURATION_MS,
+            easing = LinearEasing
+        ),
+        label = "backgroundPathCenterX"
+    )
+    val animatedPathCenterY by animateFloatAsState(
+        targetValue = filteredPathCenter.y,
+        animationSpec = tween(
+            durationMillis = TILT_POSITION_TWEEN_DURATION_MS,
+            easing = LinearEasing
+        ),
+        label = "backgroundPathCenterY"
+    )
 
     val controlPointVerticalDistance by transition.animateFloat(
         initialValue = 0.1f,
@@ -78,11 +149,19 @@ fun PulseBackground(
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
+        val bottomPathsOffset = Offset(
+            x = (animatedPathCenterX - BOTTOM_PATHS_CENTER_X) * w,
+            y = (animatedPathCenterY - BOTTOM_PATHS_CENTER_Y) * h
+        )
 
-        val bottomRightSphereTravelPathStart = Offset(w * 0.75f, h * 0.97f)
-        val bottomRightSphereTravelPathControl1 = Offset(w * 0.82f, h * 0.97f)
-        val bottomRightSphereTravelPathControl2 = Offset(w * 0.87f, h * 0.96f)
-        val bottomRightSphereTravelPathEnd = Offset(w * 0.92f, h * 0.95f)
+        val bottomRightSphereTravelPathStart =
+            Offset(w * 0.75f, h * 0.97f) + bottomPathsOffset
+        val bottomRightSphereTravelPathControl1 =
+            Offset(w * 0.82f, h * 0.97f) + bottomPathsOffset
+        val bottomRightSphereTravelPathControl2 =
+            Offset(w * 0.87f, h * 0.96f) + bottomPathsOffset
+        val bottomRightSphereTravelPathEnd =
+            Offset(w * 0.92f, h * 0.95f) + bottomPathsOffset
         val bottomRightSphereTravelPath = android.graphics.Path().apply {
             moveTo(bottomRightSphereTravelPathStart.x, bottomRightSphereTravelPathStart.y)
             cubicTo(
@@ -103,10 +182,14 @@ fun PulseBackground(
         )
         val bottomRightSphereCenter = Offset(bottomRightSpherePosition[0], bottomRightSpherePosition[1])
 
-        val bottomLeftSphereTravelPathStart = Offset(w * 0.1f, h * 0.97f)
-        val bottomLeftSphereTravelPathControl1 = Offset(w * 0.15f, h * 0.97f)
-        val bottomLeftSphereTravelPathControl2 = Offset(w * 0.15f, h * 0.98f)
-        val bottomLeftSphereTravelPathEnd = Offset(w * 0.20f, h * 0.98f)
+        val bottomLeftSphereTravelPathStart =
+            Offset(w * 0.1f, h * 0.97f) + bottomPathsOffset
+        val bottomLeftSphereTravelPathControl1 =
+            Offset(w * 0.15f, h * 0.97f) + bottomPathsOffset
+        val bottomLeftSphereTravelPathControl2 =
+            Offset(w * 0.15f, h * 0.98f) + bottomPathsOffset
+        val bottomLeftSphereTravelPathEnd =
+            Offset(w * 0.20f, h * 0.98f) + bottomPathsOffset
         val bottomLeftSphereTravelPath = android.graphics.Path().apply {
             moveTo(bottomLeftSphereTravelPathStart.x, bottomLeftSphereTravelPathStart.y)
             cubicTo(
