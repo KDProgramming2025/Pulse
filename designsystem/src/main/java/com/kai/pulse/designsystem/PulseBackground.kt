@@ -1,6 +1,9 @@
 package com.kai.pulse.designsystem
 
 import android.graphics.BlurMaskFilter
+import android.graphics.PathMeasure
+import android.graphics.Paint as AndroidPaint
+import android.graphics.Path as AndroidPath
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
@@ -25,10 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -54,6 +55,18 @@ fun PulseBackground(
     isVisibleGuides: Boolean = true,
     content: @Composable () -> Unit = {}
 ) {
+    PulseBackgroundCanvas(
+        modifier = modifier,
+        isVisibleGuides = isVisibleGuides
+    )
+    content()
+}
+
+@Composable
+private fun PulseBackgroundCanvas(
+    modifier: Modifier,
+    isVisibleGuides: Boolean
+) {
     val transition = rememberInfiniteTransition()
     val isInspectionMode = LocalInspectionMode.current
     val showTravelPathDebug = isInspectionMode && isVisibleGuides
@@ -63,6 +76,8 @@ fun PulseBackground(
         rememberDeviceTiltSensorState()
     }
     val windowSize = LocalWindowInfo.current.containerSize
+    val windowWidthPx = windowSize.width.coerceAtLeast(1)
+    val windowHeightPx = windowSize.height.coerceAtLeast(1)
     val tilt = (tiltSensorState as? DeviceTiltSensorState.Reading)?.tilt
     val targetPathCenter = if (
         tilt != null &&
@@ -146,6 +161,118 @@ fun PulseBackground(
         label = "bottomLeftSphereTravelProgress"
     )
 
+    val bottomRightSphereTravelPath = remember { AndroidPath() }
+    val bottomRightSpherePathMeasure = remember { PathMeasure() }
+    val bottomRightSpherePosition = remember { FloatArray(2) }
+    val bottomLeftSphereTravelPath = remember { AndroidPath() }
+    val bottomLeftSpherePathMeasure = remember { PathMeasure() }
+    val bottomLeftSpherePosition = remember { FloatArray(2) }
+    val wavePath = remember { AndroidPath() }
+
+    val backgroundGradient = remember {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF0E0B26),
+                Color(0xFF140F38),
+                Color(0xFF191246)
+            )
+        )
+    }
+    val diagonalGradient = remember(windowSize) {
+        Brush.linearGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color(0x33341C7A),
+                Color(0x2600C6FF)
+            ),
+            start = Offset(windowWidthPx * 0.1f, windowHeightPx * 0.45f),
+            end = Offset(windowWidthPx * 0.95f, windowHeightPx * 0.95f)
+        )
+    }
+    val bottomDepthGradient = remember(windowSize) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color(0x5509061C)
+            ),
+            startY = windowHeightPx * 0.82f,
+            endY = windowHeightPx.toFloat()
+        )
+    }
+    val topRightGlowPaint = remember(windowSize) {
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            color = Color(0x667B2CBF).toArgb()
+            maskFilter = BlurMaskFilter(
+                windowWidthPx * 0.34f * 0.45f,
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+    }
+    val orbShadowPaint = remember(windowSize) {
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            color = Color(0x55C837AB).toArgb()
+            maskFilter = BlurMaskFilter(
+                windowWidthPx * 0.125f * 0.55f,
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+    }
+    val wavePaint = remember(windowSize) {
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.LinearGradient(
+                0f,
+                windowHeightPx * 0.8f,
+                0f,
+                windowHeightPx.toFloat(),
+                intArrayOf(
+                    Color(0x99342078).toArgb(),
+                    Color(0x99151039).toArgb()
+                ),
+                null,
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            maskFilter = BlurMaskFilter(
+                windowHeightPx * 0.01f,
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+    }
+    val bottomRightSpherePaint = remember(windowSize) {
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            color = Color(0xFF9AF4FF).toArgb()
+            maskFilter = BlurMaskFilter(
+                windowWidthPx * 0.34f * 0.15f,
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+    }
+    val bottomLeftSpherePaint = remember(windowSize) {
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+            color = Color(0xFF9AF4FF).toArgb()
+            maskFilter = BlurMaskFilter(
+                windowWidthPx * 0.28f * 0.05f,
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+    }
+    val bottomRightSphereGradientColors = remember {
+        intArrayOf(
+            Color(0xFF9AF4FF).toArgb(),
+            Color(0xFF42C9F7).toArgb(),
+            Color(0xFF416DE1).toArgb(),
+            Color(0xFF6732C5).toArgb()
+        )
+    }
+    val bottomLeftSphereGradientColors = remember {
+        intArrayOf(
+            Color(0xFFFF91D8).toArgb(),
+            Color(0xFFE842B6).toArgb(),
+            Color(0xFF773AE0).toArgb(),
+            Color(0xFF382071).toArgb()
+        )
+    }
+    val sphereGradientStops = remember { floatArrayOf(0f, 0.35f, 0.7f, 1f) }
+
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -162,7 +289,8 @@ fun PulseBackground(
             Offset(w * 0.87f, h * 0.96f) + bottomPathsOffset
         val bottomRightSphereTravelPathEnd =
             Offset(w * 0.92f, h * 0.95f) + bottomPathsOffset
-        val bottomRightSphereTravelPath = android.graphics.Path().apply {
+        bottomRightSphereTravelPath.rewind()
+        bottomRightSphereTravelPath.apply {
             moveTo(bottomRightSphereTravelPathStart.x, bottomRightSphereTravelPathStart.y)
             cubicTo(
                 bottomRightSphereTravelPathControl1.x, bottomRightSphereTravelPathControl1.y,
@@ -170,11 +298,10 @@ fun PulseBackground(
                 bottomRightSphereTravelPathEnd.x, bottomRightSphereTravelPathEnd.y
             )
         }
-        val bottomRightSpherePathMeasure = android.graphics.PathMeasure(
+        bottomRightSpherePathMeasure.setPath(
             bottomRightSphereTravelPath,
             isVisibleGuides
         )
-        val bottomRightSpherePosition = FloatArray(2)
         bottomRightSpherePathMeasure.getPosTan(
             bottomRightSpherePathMeasure.length * bottomRightSphereTravelProgress,
             bottomRightSpherePosition,
@@ -190,7 +317,8 @@ fun PulseBackground(
             Offset(w * 0.15f, h * 0.98f) + bottomPathsOffset
         val bottomLeftSphereTravelPathEnd =
             Offset(w * 0.20f, h * 0.98f) + bottomPathsOffset
-        val bottomLeftSphereTravelPath = android.graphics.Path().apply {
+        bottomLeftSphereTravelPath.rewind()
+        bottomLeftSphereTravelPath.apply {
             moveTo(bottomLeftSphereTravelPathStart.x, bottomLeftSphereTravelPathStart.y)
             cubicTo(
                 bottomLeftSphereTravelPathControl1.x, bottomLeftSphereTravelPathControl1.y,
@@ -198,11 +326,10 @@ fun PulseBackground(
                 bottomLeftSphereTravelPathEnd.x, bottomLeftSphereTravelPathEnd.y
             )
         }
-        val bottomLeftSpherePathMeasure = android.graphics.PathMeasure(
+        bottomLeftSpherePathMeasure.setPath(
             bottomLeftSphereTravelPath,
             isVisibleGuides
         )
-        val bottomLeftSpherePosition = FloatArray(2)
         bottomLeftSpherePathMeasure.getPosTan(
             bottomLeftSpherePathMeasure.length * bottomLeftSphereTravelProgress,
             bottomLeftSpherePosition,
@@ -213,43 +340,20 @@ fun PulseBackground(
 
 
         //Dark navy-indigo base
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color(0xFF0E0B26),
-                    Color(0xFF140F38),
-                    Color(0xFF191246)
-                )
-            )
-        )
+        drawRect(brush = backgroundGradient)
 
         //Subtle diagonal tonal sweep across the middle/lower canvas
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    Color(0x33341C7A),
-                    Color(0x2600C6FF)
-                ),
-                start = Offset(w * 0.1f, h * 0.45f),
-                end = Offset(w * 0.95f, h * 0.95f)
-            )
-        )
+        drawRect(brush = diagonalGradient)
 
         // Top-right partial glowing circle
         val topRightCenter = Offset(w * 0.88f, h * 0.03f)
         val topRightRadius = w * 0.34f
         drawIntoCanvas { canvas ->
-            val glowPaint = Paint().nativePaint.apply {
-                isAntiAlias = true
-                color = Color(0x667B2CBF).toArgb()
-                maskFilter = BlurMaskFilter(topRightRadius * 0.45f, BlurMaskFilter.Blur.NORMAL)
-            }
             canvas.nativeCanvas.drawCircle(
                 topRightCenter.x,
                 topRightCenter.y,
                 topRightRadius * 1.05f,
-                glowPaint
+                topRightGlowPaint
             )
         }
         // Floating pink-violet spherical glow
@@ -257,11 +361,6 @@ fun PulseBackground(
         val orbRadius = w * 0.125f
 
         drawIntoCanvas { canvas ->
-            val orbShadowPaint = Paint().nativePaint.apply {
-                isAntiAlias = true
-                color = Color(0x55C837AB).toArgb()
-                maskFilter = BlurMaskFilter(orbRadius * 0.55f, BlurMaskFilter.Blur.NORMAL)
-            }
             canvas.nativeCanvas.drawCircle(
                 orbCenter.x,
                 orbCenter.y + orbRadius * 0.15f,
@@ -286,41 +385,21 @@ fun PulseBackground(
             Offset(w * 0.9f, h * (baseLine + controlPointVerticalDistance))
 
         drawIntoCanvas { canvas ->
-            val wavePath = android.graphics.Path().apply {
-                moveTo(waveLeftCurveStart.x, waveLeftCurveStart.y)
-                cubicTo(
-                    waveLeftCurveControl1Pos.x, waveLeftCurveControl1Pos.y,
-                    waveLeftCurveControl2Pos.x, waveLeftCurveControl2Pos.y,
-                    waveLeftCurveEnd.x, waveLeftCurveEnd.y
-                )
-                cubicTo(
-                    waveRightCurveControl1Pos.x, waveRightCurveControl1Pos.y,
-                    waveRightCurveControl2Pos.x, waveRightCurveControl2Pos.y,
-                    waveRightCurveEnd.x, waveRightCurveEnd.y
-                )
-                lineTo(w, h + 70)
-                lineTo(0f, h + 70)
-                close()
-            }
-
-            val wavePaint = android.graphics.Paint(
-                android.graphics.Paint.ANTI_ALIAS_FLAG
-            ).apply {
-                shader = android.graphics.LinearGradient(
-                    0f, h * baseLine,
-                    0f, h,
-                    intArrayOf(
-                        Color(0x99342078).toArgb(),
-                        Color(0x99151039).toArgb()
-                    ),
-                    null,
-                    android.graphics.Shader.TileMode.CLAMP
-                )
-                maskFilter = BlurMaskFilter(
-                    h * 0.01f,
-                    BlurMaskFilter.Blur.NORMAL
-                )
-            }
+            wavePath.rewind()
+            wavePath.moveTo(waveLeftCurveStart.x, waveLeftCurveStart.y)
+            wavePath.cubicTo(
+                waveLeftCurveControl1Pos.x, waveLeftCurveControl1Pos.y,
+                waveLeftCurveControl2Pos.x, waveLeftCurveControl2Pos.y,
+                waveLeftCurveEnd.x, waveLeftCurveEnd.y
+            )
+            wavePath.cubicTo(
+                waveRightCurveControl1Pos.x, waveRightCurveControl1Pos.y,
+                waveRightCurveControl2Pos.x, waveRightCurveControl2Pos.y,
+                waveRightCurveEnd.x, waveRightCurveEnd.y
+            )
+            wavePath.lineTo(w, h + 70)
+            wavePath.lineTo(0f, h + 70)
+            wavePath.close()
 
             canvas.nativeCanvas.drawPath(wavePath, wavePaint)
         }
@@ -345,73 +424,40 @@ fun PulseBackground(
         val rightSphereRadius = w * 0.34f
 
         drawIntoCanvas { canvas ->
+            bottomRightSpherePaint.shader = android.graphics.RadialGradient(
+                bottomRightSphereCenter.x - rightSphereRadius * 0.4f,
+                bottomRightSphereCenter.y - rightSphereRadius * 0.56f,
+                rightSphereRadius * 1.5f,
+                bottomRightSphereGradientColors,
+                sphereGradientStops,
+                android.graphics.Shader.TileMode.CLAMP
+            )
             canvas.nativeCanvas.drawCircle(
                 bottomRightSphereCenter.x,
                 bottomRightSphereCenter.y,
                 rightSphereRadius,
-                Paint().nativePaint.apply {
-                    isAntiAlias = true
-                    color = Color(0xFF9AF4FF).toArgb()
-                    maskFilter = BlurMaskFilter(
-                        rightSphereRadius * 0.15f,
-                        BlurMaskFilter.Blur.NORMAL
-                    )
-                    shader = android.graphics.RadialGradient(
-                        bottomRightSphereCenter.x - rightSphereRadius * 0.4f,
-                        bottomRightSphereCenter.y - rightSphereRadius * 0.56f,
-                        rightSphereRadius * 1.5f,
-                        intArrayOf(
-                            Color(0xFF9AF4FF).toArgb(),
-                            Color(0xFF42C9F7).toArgb(),
-                            Color(0xFF416DE1).toArgb(),
-                            Color(0xFF6732C5).toArgb()
-                        ),
-                        floatArrayOf(0f, 0.35f, 0.7f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-
-                }
+                bottomRightSpherePaint
             )
         }
         drawIntoCanvas { canvas ->
+            bottomLeftSpherePaint.shader = android.graphics.RadialGradient(
+                bottomLeftSphereCenter.x - leftSphereRadius * 0.4f,
+                bottomLeftSphereCenter.y - leftSphereRadius * 0.56f,
+                leftSphereRadius * 1.5f,
+                bottomLeftSphereGradientColors,
+                sphereGradientStops,
+                android.graphics.Shader.TileMode.CLAMP
+            )
             canvas.nativeCanvas.drawCircle(
                 bottomLeftSphereCenter.x,
                 bottomLeftSphereCenter.y,
                 leftSphereRadius,
-                Paint().nativePaint.apply {
-                    isAntiAlias = true
-                    color = Color(0xFF9AF4FF).toArgb()
-                    maskFilter = BlurMaskFilter(
-                        leftSphereRadius * 0.05f,
-                        BlurMaskFilter.Blur.NORMAL
-                    )
-                    shader = android.graphics.RadialGradient(
-                        bottomLeftSphereCenter.x - leftSphereRadius * 0.4f,
-                        bottomLeftSphereCenter.y - leftSphereRadius * 0.56f,
-                        leftSphereRadius * 1.5f,
-                        intArrayOf(
-                            Color(0xFFFF91D8).toArgb(),
-                            Color(0xFFE842B6).toArgb(),
-                            Color(0xFF773AE0).toArgb(),
-                            Color(0xFF382071).toArgb()
-                        ),
-                        floatArrayOf(0f, 0.35f, 0.7f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-
-                }
+                bottomLeftSpherePaint
             )
         }
         // Subtle dark depth fade near the very bottom edge
         drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    Color(0x5509061C)
-                ),
-                startY = h * 0.82f,
-                endY = h
-            )
+            brush = bottomDepthGradient
         )
 
         if (showTravelPathDebug) {
@@ -430,7 +476,6 @@ fun PulseBackground(
         }
 
     }
-    content()
 }
 
 @PreviewLightDark
